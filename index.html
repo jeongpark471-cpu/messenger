@@ -8,124 +8,158 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; font-family: Arial; background: #1a1a2e; color: white; overflow: hidden; }
-
-    /* 로그인 */
-    #loginPage {
-      height: 100vh; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #1a1a2e, #16213e);
-      gap: 20px; padding: 40px;
-    }
-    .login-logo { font-size: 80px; }
-    .login-title { font-size: 32px; font-weight: bold; color: #fae100; }
-    .login-input {
-      width: 100%; padding: 15px 20px;
-      border-radius: 25px; border: 2px solid #0f3460;
-      font-size: 18px; background: #16213e; color: white;
-    }
-    .login-input::placeholder { color: #666; }
-    .login-btn {
-      width: 100%; padding: 15px; background: #fae100;
-      border: none; border-radius: 25px; font-size: 20px;
-      font-weight: bold; color: #3c1e1e; cursor: pointer;
-    }
-
-    /* 채팅 */
-    #chatPage {
-      height: 100vh; display: none; flex-direction: column;
-    }
-    .chat-header {
-      background: #fae100; padding: 16px 20px;
-      font-size: 22px; font-weight: bold; color: #3c1e1e;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-shrink: 0;
-    }
-    .online-count { font-size: 14px; color: #3c1e1e; }
-    .chatbox {
-      flex: 1; overflow-y: auto; padding: 15px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .system-msg {
-      text-align: center; color: #888;
-      font-size: 14px; padding: 5px;
-    }
+    .screen { display: none; height: 100vh; flex-direction: column; }
+    .screen.active { display: flex; }
+    #authScreen { align-items: center; justify-content: center; background: linear-gradient(135deg, #1a1a2e, #16213e); gap: 15px; padding: 40px; }
+    .auth-logo { font-size: 70px; }
+    .auth-title { font-size: 30px; font-weight: bold; color: #fae100; margin-bottom: 10px; }
+    .auth-tabs { display: flex; gap: 10px; width: 100%; }
+    .auth-tab { flex: 1; padding: 12px; border: none; border-radius: 15px; font-size: 16px; font-weight: bold; cursor: pointer; background: #0f3460; color: #aaa; }
+    .auth-tab.active { background: #fae100; color: #3c1e1e; }
+    .auth-input { width: 100%; padding: 15px 20px; border-radius: 25px; border: 2px solid #0f3460; font-size: 17px; background: #16213e; color: white; }
+    .auth-input::placeholder { color: #666; }
+    .auth-btn { width: 100%; padding: 15px; background: #fae100; border: none; border-radius: 25px; font-size: 19px; font-weight: bold; color: #3c1e1e; cursor: pointer; }
+    .auth-msg { font-size: 15px; color: #aaa; text-align: center; min-height: 20px; }
+    #appScreen { position: relative; }
+    .tab-content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+    .tab-panel { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+    .tab-panel.active { display: flex; }
+    .tabbar { display: flex; background: #16213e; border-top: 1px solid #0f3460; flex-shrink: 0; }
+    .tab-btn { flex: 1; padding: 10px 5px; background: none; border: none; color: #666; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .tab-btn .tab-icon { font-size: 22px; }
+    .tab-btn.active { color: #fae100; }
+    .panel-header { background: #fae100; padding: 16px 20px; font-size: 22px; font-weight: bold; color: #3c1e1e; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .icon-btn { background: none; border: none; font-size: 22px; cursor: pointer; }
+    .chat-list { flex: 1; overflow-y: auto; }
+    .chat-item { display: flex; align-items: center; padding: 14px 18px; border-bottom: 1px solid #2a2a4a; cursor: pointer; }
+    .chat-item:hover { background: #16213e; }
+    .item-avatar { width: 54px; height: 54px; border-radius: 50%; background: #fae100; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; margin-right: 13px; }
+    .item-info { flex: 1; overflow: hidden; }
+    .item-name { font-size: 18px; font-weight: bold; margin-bottom: 4px; }
+    .item-preview { font-size: 14px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .item-time { font-size: 12px; color: #777; }
+    .item-badge { background: #ff3b30; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
+    .add-btn { position: absolute; bottom: 80px; right: 25px; width: 55px; height: 55px; border-radius: 50%; background: #fae100; border: none; font-size: 28px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); color: #3c1e1e; z-index: 10; }
+    .online-bar { background: #16213e; padding: 8px 15px; display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+    .online-tag { background: #0f3460; padding: 3px 10px; border-radius: 10px; color: #fae100; font-size: 13px; }
+    #chatRoom { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #1a1a2e; z-index: 50; display: none; flex-direction: column; }
+    #chatRoom.active { display: flex; }
+    .room-header { background: #fae100; padding: 14px 16px; font-size: 20px; font-weight: bold; color: #3c1e1e; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .back-btn { background: none; border: none; font-size: 26px; cursor: pointer; }
+    .chatbox { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+    .system-msg { text-align: center; color: #888; font-size: 13px; padding: 5px; }
     .message-wrap { display: flex; align-items: flex-start; }
     .message-wrap.mine { flex-direction: row-reverse; }
-    .avatar {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: #fae100; display: flex; align-items: center;
-      justify-content: center; font-size: 20px;
-      flex-shrink: 0; margin-right: 8px;
-    }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: #fae100; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; margin-right: 8px; }
     .mine .avatar { margin-right: 0; margin-left: 8px; }
     .bubble-area { display: flex; flex-direction: column; max-width: 65%; }
     .mine .bubble-area { align-items: flex-end; }
     .msg-name { font-size: 13px; color: #aaa; margin-bottom: 3px; }
-    .msg-bubble {
-      background: #fae100; color: #3c1e1e;
-      padding: 10px 15px; border-radius: 18px 18px 18px 0;
-      font-size: 17px; line-height: 1.4; word-break: break-word;
-    }
-    .mine .msg-bubble {
-      background: white; color: #333;
-      border-radius: 18px 18px 0 18px;
-    }
+    .msg-bubble { background: #fae100; color: #3c1e1e; padding: 10px 15px; border-radius: 18px 18px 18px 0; font-size: 17px; line-height: 1.4; word-break: break-word; }
+    .mine .msg-bubble { background: white; color: #333; border-radius: 18px 18px 0 18px; }
     .msg-time { font-size: 12px; color: #777; margin-top: 3px; }
-    .typing-area { padding: 5px 15px; color: #aaa; font-size: 14px; font-style: italic; min-height: 25px; flex-shrink: 0; }
-    .input-area {
-      padding: 10px 15px; background: #16213e;
-      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
-    }
-    .emoji-row {
-      display: flex; gap: 8px; padding: 8px 15px;
-      background: #16213e; flex-shrink: 0;
-    }
-    .emoji-btn {
-      background: #0f3460; border: none; font-size: 22px;
-      cursor: pointer; padding: 6px 10px; border-radius: 10px; flex: 1;
-    }
-    .msg-input {
-      flex: 1; padding: 12px 15px; border-radius: 25px;
-      border: none; font-size: 17px; background: #0f3460; color: white;
-    }
+    .typing-bar { padding: 5px 15px; color: #aaa; font-size: 14px; font-style: italic; min-height: 25px; flex-shrink: 0; }
+    .emoji-row { display: flex; gap: 6px; padding: 8px 12px; background: #16213e; flex-shrink: 0; }
+    .emoji-btn { background: #0f3460; border: none; font-size: 20px; cursor: pointer; padding: 6px; border-radius: 10px; flex: 1; }
+    .input-row { padding: 8px 12px; background: #16213e; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .msg-input { flex: 1; padding: 12px 15px; border-radius: 25px; border: none; font-size: 17px; background: #0f3460; color: white; }
     .msg-input::placeholder { color: #666; }
-    .send-btn {
-      background: #fae100; border: none; border-radius: 50%;
-      width: 48px; height: 48px; font-size: 20px;
-      cursor: pointer; flex-shrink: 0;
-    }
-
-    /* 유저 목록 */
-    .user-list {
-      background: #16213e; padding: 8px 15px;
-      font-size: 13px; color: #aaa; flex-shrink: 0;
-      display: flex; gap: 10px; flex-wrap: wrap;
-    }
-    .user-tag {
-      background: #0f3460; padding: 3px 10px;
-      border-radius: 10px; color: #fae100;
-    }
+    .send-btn { background: #fae100; border: none; border-radius: 50%; width: 48px; height: 48px; font-size: 20px; cursor: pointer; flex-shrink: 0; }
+    .friend-list { flex: 1; overflow-y: auto; }
+    .friend-item { display: flex; align-items: center; padding: 14px 18px; border-bottom: 1px solid #2a2a4a; cursor: pointer; }
+    .friend-item:hover { background: #16213e; }
+    .friend-avatar { width: 52px; height: 52px; border-radius: 50%; background: #fae100; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; margin-right: 13px; }
+    .friend-info { flex: 1; }
+    .friend-name { font-size: 18px; font-weight: bold; margin-bottom: 3px; }
+    .friend-status { font-size: 14px; color: #aaa; }
+    .online-dot { width: 10px; height: 10px; border-radius: 50%; background: #34c759; flex-shrink: 0; }
+    .notice-list { flex: 1; overflow-y: auto; padding: 15px; }
+    .notice-item { background: #16213e; border-radius: 15px; padding: 18px; margin-bottom: 12px; }
+    .notice-title { font-size: 18px; font-weight: bold; color: #fae100; margin-bottom: 8px; }
+    .notice-content { font-size: 15px; color: #ccc; line-height: 1.5; margin-bottom: 8px; }
+    .notice-time { font-size: 13px; color: #777; }
+    .notice-new { display: inline-block; background: #ff3b30; color: white; font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
+    .profile-body { flex: 1; overflow-y: auto; padding: 25px 20px; }
+    .profile-avatar { width: 100px; height: 100px; border-radius: 50%; background: #fae100; display: flex; align-items: center; justify-content: center; font-size: 50px; margin: 0 auto 15px; cursor: pointer; position: relative; overflow: hidden; }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .profile-edit-mark { position: absolute; bottom: 0; right: 0; background: #ff9500; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .profile-name { font-size: 26px; font-weight: bold; text-align: center; color: #fae100; margin-bottom: 8px; }
+    .profile-status { font-size: 16px; color: #aaa; text-align: center; margin-bottom: 25px; }
+    .profile-card { background: #16213e; border-radius: 15px; padding: 18px; margin-bottom: 12px; }
+    .profile-label { font-size: 13px; color: #aaa; margin-bottom: 6px; }
+    .profile-edit-input { width: 100%; background: #0f3460; border: none; border-radius: 10px; padding: 10px 14px; font-size: 17px; color: white; margin-top: 6px; outline: none; }
+    .profile-save-btn { width: 100%; padding: 15px; background: #ff9500; border: none; border-radius: 15px; font-size: 18px; font-weight: bold; color: white; cursor: pointer; margin-top: 15px; }
+    .logout-btn { width: 100%; padding: 15px; background: #ff3b30; border: none; border-radius: 15px; font-size: 18px; font-weight: bold; color: white; cursor: pointer; margin-top: 10px; }
+    .modal-bg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; }
+    .modal-bg.active { display: flex; }
+    .modal { background: #16213e; border-radius: 20px; padding: 25px; width: 85%; display: flex; flex-direction: column; gap: 15px; }
+    .modal h3 { font-size: 22px; color: #fae100; text-align: center; }
+    .modal input { padding: 12px 15px; border-radius: 15px; border: none; font-size: 17px; background: #0f3460; color: white; }
+    .modal input::placeholder { color: #666; }
+    .modal-btns { display: flex; gap: 10px; }
+    .modal-btn { flex: 1; padding: 12px; border: none; border-radius: 15px; font-size: 17px; cursor: pointer; font-weight: bold; }
+    .modal-btn.ok { background: #fae100; color: #3c1e1e; }
+    .modal-btn.cancel { background: #0f3460; color: white; }
   </style>
 </head>
 <body>
 
-  <!-- 로그인 -->
-  <div id="loginPage">
-    <div class="login-logo">💬</div>
-    <div class="login-title">제스 메신저</div>
-    <input class="login-input" id="loginName" placeholder="이름을 입력하세요" />
-    <button class="login-btn" onclick="doLogin()">시작하기</button>
+  <div id="authScreen" class="screen active">
+    <div class="auth-logo">💬</div>
+    <div class="auth-title">제스 메신저</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTab" onclick="switchAuth('login')">로그인</button>
+      <button class="auth-tab" id="registerTab" onclick="switchAuth('register')">회원가입</button>
+    </div>
+    <input class="auth-input" id="authName" placeholder="이름" />
+    <input class="auth-input" id="authPw" type="password" placeholder="비밀번호" />
+    <button class="auth-btn" id="authBtn" onclick="doAuth()">로그인</button>
+    <div class="auth-msg" id="authMsg"></div>
   </div>
 
-  <!-- 채팅 -->
-  <div id="chatPage">
-    <div class="chat-header">
-      <span>💬 제스 채팅방</span>
-      <span class="online-count" id="onlineCount">접속자 0명</span>
+  <div id="appScreen" class="screen">
+    <div class="tab-content">
+      <div id="tab-chat" class="tab-panel active">
+        <div class="panel-header">
+          <span>💬 <span id="myNameDisplay">제스</span></span>
+          <span id="onlineCount" style="font-size:14px;">접속자 0명</span>
+        </div>
+        <div class="online-bar" id="onlineBar"></div>
+        <div class="chat-list" id="chatList"></div>
+        <button class="add-btn" onclick="showAddModal()">+</button>
+      </div>
+      <div id="tab-friends" class="tab-panel">
+        <div class="panel-header">
+          <span>👥 친구목록</span>
+          <button class="icon-btn" onclick="showAddFriendModal()">➕</button>
+        </div>
+        <div class="friend-list" id="friendList"></div>
+      </div>
+      <div id="tab-notice" class="tab-panel">
+        <div class="panel-header">📢 공지사항</div>
+        <div class="notice-list" id="noticeList"></div>
+      </div>
+      <div id="tab-profile" class="tab-panel">
+        <div class="panel-header">👤 내 프로필</div>
+        <div class="profile-body" id="profileBody"></div>
+      </div>
     </div>
-    <div class="user-list" id="userList"></div>
+    <div class="tabbar">
+      <button class="tab-btn active" onclick="switchTab('chat')" id="tabBtn-chat"><span class="tab-icon">💬</span>채팅</button>
+      <button class="tab-btn" onclick="switchTab('friends')" id="tabBtn-friends"><span class="tab-icon">👥</span>친구</button>
+      <button class="tab-btn" onclick="switchTab('notice')" id="tabBtn-notice"><span class="tab-icon">📢</span>공지</button>
+      <button class="tab-btn" onclick="switchTab('profile')" id="tabBtn-profile"><span class="tab-icon">👤</span>프로필</button>
+    </div>
+  </div>
+
+  <div id="chatRoom">
+    <div class="room-header">
+      <button class="back-btn" onclick="closeRoom()">◀</button>
+      <span id="roomTitle"></span>
+    </div>
     <div class="chatbox" id="chatbox"></div>
-    <div class="typing-area" id="typingArea"></div>
+    <div class="typing-bar" id="typingBar"></div>
     <div class="emoji-row">
       <button class="emoji-btn" onclick="addEmoji('😊')">😊</button>
       <button class="emoji-btn" onclick="addEmoji('🤿')">🤿</button>
@@ -134,7 +168,7 @@
       <button class="emoji-btn" onclick="addEmoji('❤️')">❤️</button>
       <button class="emoji-btn" onclick="addEmoji('🌊')">🌊</button>
     </div>
-    <div class="input-area">
+    <div class="input-row">
       <input class="msg-input" type="text" id="msgInput" placeholder="메시지를 입력하세요..."
         onkeydown="if(event.key==='Enter') sendMessage()"
         oninput="socket.emit('typing')">
@@ -142,9 +176,53 @@
     </div>
   </div>
 
+  <div class="modal-bg" id="addModal">
+    <div class="modal">
+      <h3>➕ 새 채팅방</h3>
+      <input type="text" id="newName" placeholder="채팅방 이름" />
+      <input type="text" id="newEmoji" placeholder="아이콘 (이모지)" />
+      <div class="modal-btns">
+        <button class="modal-btn cancel" onclick="hideAddModal()">취소</button>
+        <button class="modal-btn ok" onclick="addChat()">추가</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="addFriendModal">
+    <div class="modal">
+      <h3>👤 친구 추가</h3>
+      <input type="text" id="friendName" placeholder="이름" />
+      <input type="text" id="friendEmoji" placeholder="아이콘 (이모지)" />
+      <input type="text" id="friendStatus" placeholder="상태메시지" />
+      <div class="modal-btns">
+        <button class="modal-btn cancel" onclick="hideAddFriendModal()">취소</button>
+        <button class="modal-btn ok" onclick="addFriend()">추가</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const socket = io();
     let myName = '';
+    let myEmoji = '😊';
+    let myAvatar = '';
+    let authMode = 'login';
+
+    const chats = [
+      { name: '전체 채팅방', avatar: '💬', preview: '모두와 대화해요!', time: '지금', badge: 0 },
+      { name: '다이빙 클럽', avatar: '🌊', preview: '이번 주말 바다 어때요?', time: '오전 1:15', badge: 3 },
+      { name: '엄마', avatar: '👩', preview: '밥은 먹었어?', time: '어제', badge: 0 }
+    ];
+    const friends = [
+      { name: '친구', avatar: '🤿', status: '오늘도 다이빙! 🌊', online: true },
+      { name: '다이빙 클럽', avatar: '🌊', status: '주말에 바다 가요~', online: true },
+      { name: '엄마', avatar: '👩', status: '밥 잘 먹고 다녀', online: false }
+    ];
+    const notices = [
+      { title: '🎉 업데이트 안내', content: '실시간 채팅 + 회원가입 + 프로필 사진 기능 추가!', time: '오늘', isNew: true },
+      { title: '📅 다이빙 일정', content: '이번 주말 제주도 다이빙 확정!', time: '어제', isNew: false }
+    ];
+    let profile = { emoji: '😊', name: '제스', status: '🤿 다이빙을 사랑해요!', hobby: '다이빙', age: '48', avatar: '' };
 
     function getTime() {
       const now = new Date();
@@ -154,29 +232,207 @@
       return ampm + ' ' + h + ':' + (m < 10 ? '0' : '') + m;
     }
 
-    function doLogin() {
-      const name = document.getElementById('loginName').value.trim();
-      if (!name) { alert('이름을 입력해주세요!'); return; }
-      myName = name;
-      socket.emit('login', name);
-      document.getElementById('loginPage').style.display = 'none';
-      document.getElementById('chatPage').style.display = 'flex';
+    function switchAuth(mode) {
+      authMode = mode;
+      document.getElementById('loginTab').classList.toggle('active', mode === 'login');
+      document.getElementById('registerTab').classList.toggle('active', mode === 'register');
+      document.getElementById('authBtn').innerText = mode === 'login' ? '로그인' : '회원가입';
+      document.getElementById('authMsg').innerText = '';
     }
 
-    function addEmoji(e) {
-      document.getElementById('msgInput').value += e;
+    async function doAuth() {
+      const name = document.getElementById('authName').value.trim();
+      const password = document.getElementById('authPw').value.trim();
+      if (!name || !password) { document.getElementById('authMsg').innerText = '이름과 비밀번호를 입력해주세요!'; return; }
+      const url = authMode === 'login' ? '/login' : '/register';
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, password }) });
+      const data = await res.json();
+      if (!data.success) { document.getElementById('authMsg').innerText = data.message; return; }
+      if (authMode === 'register') { document.getElementById('authMsg').innerText = '가입 완료! 로그인해주세요 😊'; switchAuth('login'); return; }
+      myName = name;
+      myEmoji = data.emoji || '😊';
+      myAvatar = data.avatar || '';
+      profile.name = name;
+      profile.emoji = myEmoji;
+      profile.avatar = myAvatar;
+      profile.status = data.status || '안녕하세요!';
+      socket.emit('join', name);
+      document.getElementById('myNameDisplay').innerText = name;
+      showScreen('appScreen');
+      renderChats(); renderFriends(); renderNotices(); renderProfile();
+      loadMessages();
     }
+
+    async function loadMessages() {
+      const res = await fetch('/messages');
+      const messages = await res.json();
+      const chatbox = document.getElementById('chatbox');
+      messages.forEach(msg => {
+        const isMine = msg.name === myName;
+        const wrap = document.createElement('div');
+        wrap.className = 'message-wrap' + (isMine ? ' mine' : '');
+        wrap.innerHTML = `
+          <div class="avatar">${isMine ? (myAvatar ? `<img src="${myAvatar}">` : myEmoji) : '🤿'}</div>
+          <div class="bubble-area">
+            ${!isMine ? `<div class="msg-name">${msg.name}</div>` : ''}
+            <div class="msg-bubble">${msg.text}</div>
+            <div class="msg-time">${msg.time}</div>
+          </div>`;
+        chatbox.appendChild(wrap);
+      });
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    async function uploadAvatar() {
+      const file = document.getElementById('avatarInput').files[0];
+      if (!file) return;
+      const formData = new FormData();
+      formData.append('avatar', file);
+      formData.append('name', myName);
+      const res = await fetch('/upload-avatar', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (data.success) {
+        myAvatar = data.avatar;
+        profile.avatar = data.avatar;
+        alert('프로필 사진 업로드 완료! 😊');
+        renderProfile();
+      }
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('tabBtn-' + tab).classList.add('active');
+    }
+
+    function renderChats() {
+      const list = document.getElementById('chatList');
+      list.innerHTML = '';
+      chats.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'chat-item';
+        div.innerHTML = `<div class="item-avatar">${c.avatar}</div><div class="item-info"><div class="item-name">${c.name}</div><div class="item-preview">${c.preview}</div></div><div class="item-meta"><div class="item-time">${c.time}</div>${c.badge ? `<div class="item-badge">${c.badge}</div>` : ''}</div>`;
+        div.onclick = () => openRoom(c);
+        list.appendChild(div);
+      });
+    }
+
+    function renderFriends() {
+      const list = document.getElementById('friendList');
+      list.innerHTML = '';
+      friends.forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'friend-item';
+        div.innerHTML = `<div class="friend-avatar">${f.avatar}</div><div class="friend-info"><div class="friend-name">${f.name}</div><div class="friend-status">${f.status}</div></div>${f.online ? '<div class="online-dot"></div>' : ''}`;
+        div.onclick = () => openRoom({ name: f.name, avatar: f.avatar });
+        list.appendChild(div);
+      });
+    }
+
+    function renderNotices() {
+      const list = document.getElementById('noticeList');
+      list.innerHTML = '';
+      notices.forEach(n => {
+        const div = document.createElement('div');
+        div.className = 'notice-item';
+        div.innerHTML = `<div class="notice-title">${n.title}${n.isNew ? '<span class="notice-new">NEW</span>' : ''}</div><div class="notice-content">${n.content}</div><div class="notice-time">${n.time}</div>`;
+        list.appendChild(div);
+      });
+    }
+
+    function renderProfile() {
+      const avatarHtml = profile.avatar
+        ? `<img src="${profile.avatar}">`
+        : profile.emoji;
+      document.getElementById('profileBody').innerHTML = `
+        <div class="profile-avatar">${avatarHtml}<div class="profile-edit-mark">✏️</div></div>
+        <div class="profile-name">${profile.name}</div>
+        <div class="profile-status">${profile.status}</div>
+        <div class="profile-card"><div class="profile-label">이름</div><input class="profile-edit-input" id="pName" value="${profile.name}" /></div>
+        <div class="profile-card"><div class="profile-label">상태메시지</div><input class="profile-edit-input" id="pStatus" value="${profile.status}" /></div>
+        <div class="profile-card"><div class="profile-label">취미</div><input class="profile-edit-input" id="pHobby" value="${profile.hobby}" /></div>
+        <div class="profile-card"><div class="profile-label">나이</div><input class="profile-edit-input" id="pAge" value="${profile.age}" /></div>
+        <div class="profile-card">
+          <div class="profile-label">📸 프로필 사진</div>
+          <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar()">
+          <button onclick="document.getElementById('avatarInput').click()" style="width:100%;padding:12px;background:#0f3460;border:none;border-radius:12px;color:white;font-size:16px;cursor:pointer;margin-top:8px;">📷 사진 선택</button>
+        </div>
+        <button class="profile-save-btn" onclick="saveProfile()">💾 저장</button>
+        <button class="logout-btn" onclick="logout()">🚪 로그아웃</button>`;
+    }
+
+    function saveProfile() {
+      profile.name = document.getElementById('pName').value || profile.name;
+      profile.status = document.getElementById('pStatus').value || profile.status;
+      profile.hobby = document.getElementById('pHobby').value || profile.hobby;
+      profile.age = document.getElementById('pAge').value || profile.age;
+      renderProfile();
+      alert('저장됐어요! 😊');
+    }
+
+    function logout() {
+      myName = '';
+      showScreen('authScreen');
+      document.getElementById('authName').value = '';
+      document.getElementById('authPw').value = '';
+    }
+
+    function openRoom(chat) {
+      document.getElementById('roomTitle').innerText = chat.avatar + ' ' + chat.name;
+      document.getElementById('chatRoom').classList.add('active');
+      if (chat.name === '전체 채팅방') {
+        loadMessages();
+      } else {
+        document.getElementById('chatbox').innerHTML = '<div class="system-msg">채팅방에 입장했습니다 👋</div>';
+      }
+    }
+
+    function closeRoom() { document.getElementById('chatRoom').classList.remove('active'); }
+    function addEmoji(e) { document.getElementById('msgInput').value += e; }
 
     function sendMessage() {
       const text = document.getElementById('msgInput').value.trim();
       if (!text) return;
-      socket.emit('message', { text: text, time: getTime() });
+      socket.emit('message', { text, time: getTime() });
       document.getElementById('msgInput').value = '';
     }
 
-    // 서버에서 메시지 받기
+    function showAddModal() { document.getElementById('addModal').classList.add('active'); }
+    function hideAddModal() { document.getElementById('addModal').classList.remove('active'); }
+    function showAddFriendModal() { document.getElementById('addFriendModal').classList.add('active'); }
+    function hideAddFriendModal() { document.getElementById('addFriendModal').classList.remove('active'); }
+
+    function addChat() {
+      const name = document.getElementById('newName').value.trim();
+      const emoji = document.getElementById('newEmoji').value.trim() || '👤';
+      if (!name) return;
+      chats.unshift({ name, avatar: emoji, preview: '새 채팅방', time: '방금', badge: 0 });
+      renderChats(); hideAddModal();
+      document.getElementById('newName').value = '';
+      document.getElementById('newEmoji').value = '';
+    }
+
+    function addFriend() {
+      const name = document.getElementById('friendName').value.trim();
+      const emoji = document.getElementById('friendEmoji').value.trim() || '👤';
+      const status = document.getElementById('friendStatus').value.trim() || '안녕하세요!';
+      if (!name) return;
+      friends.push({ name, avatar: emoji, status, online: false });
+      renderFriends(); hideAddFriendModal();
+      document.getElementById('friendName').value = '';
+      document.getElementById('friendEmoji').value = '';
+      document.getElementById('friendStatus').value = '';
+    }
+
     socket.on('message', (data) => {
       const chatbox = document.getElementById('chatbox');
+      if (!chatbox) return;
       if (data.type === 'system') {
         const div = document.createElement('div');
         div.className = 'system-msg';
@@ -187,30 +443,28 @@
         const wrap = document.createElement('div');
         wrap.className = 'message-wrap' + (isMine ? ' mine' : '');
         wrap.innerHTML = `
-          <div class="avatar">${isMine ? '😊' : '🤿'}</div>
+          <div class="avatar">${isMine ? (myAvatar ? `<img src="${myAvatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : myEmoji) : '🤿'}</div>
           <div class="bubble-area">
             ${!isMine ? `<div class="msg-name">${data.name}</div>` : ''}
             <div class="msg-bubble">${data.text}</div>
             <div class="msg-time">${data.time}</div>
           </div>`;
         chatbox.appendChild(wrap);
+        chatbox.scrollTop = chatbox.scrollHeight;
       }
-      chatbox.scrollTop = chatbox.scrollHeight;
     });
 
-    // 접속자 목록
     socket.on('userList', (users) => {
       document.getElementById('onlineCount').innerText = '접속자 ' + users.length + '명';
-      const list = document.getElementById('userList');
-      list.innerHTML = users.map(u => `<span class="user-tag">🟢 ${u}</span>`).join('');
+      document.getElementById('onlineBar').innerHTML = users.map(u => `<span class="online-tag">🟢 ${u}</span>`).join('');
     });
 
-    // 타이핑 표시
     socket.on('typing', (name) => {
-      const area = document.getElementById('typingArea');
-      area.innerText = '✍️ ' + name + ' 입력 중...';
-      setTimeout(() => { area.innerText = ''; }, 2000);
+      const bar = document.getElementById('typingBar');
+      bar.innerText = '✍️ ' + name + ' 입력 중...';
+      setTimeout(() => { bar.innerText = ''; }, 2000);
     });
   </script>
 </body>
 </html>
+```
